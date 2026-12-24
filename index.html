@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#090d1c">
+<title>МОЗГОБИТВА</title>
+<style>
+:root{--bg:#090d1c;--panel:#121a30;--panel2:#182441;--text:#f4f7ff;--muted:#9ba9c7;--purple:#8b5cf6;--cyan:#22d3ee;--gold:#fbbf24;--green:#34d399}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 50% -10%,#24345e 0,#090d1c 48%);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:560px;margin:auto;padding:20px 16px 36px}.top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 24px}.brand{font-weight:900;letter-spacing:1.5px;font-size:19px}.brand span{color:var(--cyan)}.pill{font-size:12px;color:#c7d2fe;border:1px solid #39466a;border-radius:99px;padding:6px 10px}
+.hero{text-align:center;padding:26px 18px 22px;background:linear-gradient(145deg,#192746,#11182c);border:1px solid #2b3a5d;border-radius:24px;box-shadow:0 18px 50px #0005}
+.logo{width:76px;height:76px;border-radius:24px;margin:0 auto 14px;display:grid;place-items:center;font-size:38px;background:linear-gradient(135deg,#7c3aed,#0891b2);box-shadow:0 8px 28px #4f46e588}
+h1{font-size:30px;line-height:1.1;margin:0 0 10px;font-weight:900} .sub{color:var(--muted);margin:0 auto 20px;max-width:340px}
+.btn{border:0;border-radius:15px;padding:15px 18px;font-size:16px;font-weight:800;color:#07101d;background:linear-gradient(90deg,#67e8f9,#a78bfa);width:100%;cursor:pointer;box-shadow:0 8px 22px #22d3ee30}.btn:active,.answer:active{transform:scale(.985)}.btn.secondary{background:#263555;color:var(--text);box-shadow:none;border:1px solid #405176;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.stat{background:#111a2e;border:1px solid #253453;border-radius:16px;padding:12px 8px;text-align:center}.stat b{display:block;font-size:20px}.stat small{color:var(--muted);font-size:11px}
+.card{background:#111a2e;border:1px solid #283858;border-radius:22px;padding:18px;margin-top:14px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.muted{color:var(--muted)}.progress{height:8px;background:#273451;border-radius:99px;overflow:hidden;margin:14px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width .2s}
+.question{font-size:21px;font-weight:800;margin:18px 0}.answers{display:grid;gap:10px}.answer{background:#1b2946;border:1px solid #35496f;border-radius:14px;padding:14px;text-align:left;color:var(--text);font-size:15px;font-weight:650;cursor:pointer}.answer.correct{border-color:var(--green);background:#123a38}.answer.wrong{border-color:#fb7185;background:#402235}.answer:disabled{cursor:default;opacity:1}
+.hidden{display:none!important}.center{text-align:center}.bigscore{font-size:54px;font-weight:950;color:var(--gold);line-height:1.1;margin:12px 0}.tag{display:inline-block;border-radius:99px;background:#263451;padding:5px 10px;color:#cbd5e1;font-size:12px}
+.list{display:grid;gap:8px;margin-top:12px}.item{display:flex;justify-content:space-between;padding:11px 12px;border-radius:12px;background:#1a2742}.foot{color:#71809f;font-size:11px;text-align:center;margin:22px 4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div class="brand">⚡ МОЗГО<span>БИТВА</span></div><div class="pill">БЕТА · 1.0</div></header>
+
+  <section id="home">
+    <div class="hero">
+      <div class="logo">🧠</div>
+      <h1>ПРОВЕРЬ СВОЙ<br>РАЗУМ</h1>
+      <p class="sub">10 вопросов · 15 секунд на ответ · докажи, что ты лучший!</p>
+      <button class="btn" id="start">НАЧАТЬ БИТВУ</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="best">0</b><small>ТВОЙ РЕКОРД</small></div>
+      <div class="stat"><b>10</b><small>ВОПРОСОВ</small></div>
+      <div class="stat"><b>15с</b><small>НА ОТВЕТ</small></div>
+    </div>
+    <div class="card">
+      <div class="row"><b>🏆 Как играть</b><span class="tag">Просто</span></div>
+      <p class="muted">Выбирай правильный ответ до окончания таймера. За правильный ответ — 100 очков. За скорость — дополнительный бонус.</p>
+    </div>
+    <div class="card">
+      <div class="row"><b>📊 Последние результаты</b><span class="muted" id="played">0 игр</span></div>
+      <div class="list" id="history"><div class="muted">Пока нет результатов. Сыграй первым!</div></div>
+    </div>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="row"><span class="tag" id="category">РАЗМИНКА</span><b><span id="qnum">1</span>/10</b></div>
+    <div class="progress"><div class="bar" id="progress"></div></div>
+    <div class="row"><span class="muted">Очки: <b id="score">0</b></span><span class="tag">⏱ <b id="time">15</b> сек</span></div>
+    <div class="card">
+      <div class="question" id="question"></div>
+      <div class="answers" id="answers"></div>
+      <p class="muted" id="feedback" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="result" class="hidden">
+    <div class="hero">
+      <div class="logo">🏆</div><span class="tag">БИТВА ЗАВЕРШЕНА</span>
+      <h1 style="margin-top:14px">ТВОЙ РЕЗУЛЬТАТ</h1>
+      <div class="bigscore" id="finalScore">0</div>
+      <p class="sub" id="resultText">Отличная попытка!</p>
+      <button class="btn" id="again">ИГРАТЬ ЕЩЁ</button>
+      <button class="btn secondary" id="share">ПОДЕЛИТЬСЯ РЕЗУЛЬТАТОМ</button>
+      <button class="btn secondary" id="homeBtn">НА ГЛАВНУЮ</button>
+    </div>
+  </section>
+  <div class="foot">МОЗГОБИТВА · Тренируй мозг каждый день<br>Бета-версия. Результаты пока хранятся на этом устройстве.</div>
+</div>
+<script>
+const questions = [
+ {c:"ГЕОГРАФИЯ",q:"Какая река протекает через Париж?",a:["Темза","Сена","Рейн","Дунай"],ok:1},
+ {c:"ИСТОРИЯ",q:"В каком году закончилась Вторая мировая война?",a:["1943","1944","1945","1946"],ok:2},
+ {c:"АВТО",q:"Какая страна является родиной марки Toyota?",a:["Китай","Южная Корея","Япония","Германия"],ok:2},
+ {c:"НАУКА",q:"Как называется центр атома?",a:["Электрон","Ядро","Орбита","Молекула"],ok:1},
+ {c:"КИНО",q:"Как зовут волшебника из школы Хогвартс с длинной белой бородой?",a:["Снейп","Хагрид","Дамблдор","Люпин"],ok:2},
+ {c:"ПРИРОДА",q:"Сколько ног у паука?",a:["6","8","10","12"],ok:1},
+ {c:"КОСМОС",q:"Какая планета известна своими кольцами?",a:["Марс","Венера","Сатурн","Меркурий"],ok:2},
+ {c:"ЛОГИКА",q:"Продолжи ряд: 2, 4, 8, 16, ...",a:["18","24","30","32"],ok:3},
+ {c:"СПОРТ",q:"Сколько игроков одной команды находится на поле в футболе?",a:["9","10","11","12"],ok:2},
+ {c:"ОБЩИЕ ЗНАНИЯ",q:"Какой газ поглощают растения при фотосинтезе?",a:["Кислород","Азот","Углекислый газ","Водород"],ok:2},
+ {c:"ГЕОГРАФИЯ",q:"Какой океан самый большой?",a:["Атлантический","Индийский","Северный Ледовитый","Тихий"],ok:3},
+ {c:"ИСТОРИЯ",q:"Как назывался древний торговый путь между Востоком и Западом?",a:["Янтарный путь","Шёлковый путь","Королевская дорога","Путь викингов"],ok:1},
+ {c:"НАУКА",q:"Сколько хромосом обычно у человека?",a:["23","44","46","48"],ok:2},
+ {c:"АВТО",q:"Что означает ABS в автомобиле?",a:["Автоматическая балансировка скорости","Антиблокировочная система тормозов","Система контроля топлива","Автономная батарея"],ok:1}
+];
+let round=[],idx=0,score=0,timer=null,left=15,locked=false;
+const $=id=>document.getElementById(id);
+function getData(){try{return JSON.parse(localStorage.getItem("mbdata")||'{"best":0,"history":[]}')}catch(e){return {best:0,history:[]}}}
+function saveData(d){localStorage.setItem("mbdata",JSON.stringify(d))}
+function refreshHome(){const d=getData();$("best").textContent=d.best;$("played").textContent=d.history.length+" игр";$("history").innerHTML=d.history.length?d.history.slice(0,5).map(x=>`<div class="item"><span>${x.date}</span><b>${x.score} очков</b></div>`).join(""):'<div class="muted">Пока нет результатов. Сыграй первым!</div>'}
+function show(id){["home","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function start(){clearInterval(timer);round=[...questions].sort(()=>Math.random()-.5).slice(0,10);idx=0;score=0;show("game");$("score").textContent=0;renderQ()}
+function renderQ(){locked=false;left=15;const q=round[idx];$("category").textContent=q.c;$("qnum").textContent=idx+1;$("question").textContent=q.q;$("time").textContent=left;$("feedback").textContent="";$("progress").style.width=(idx/10*100)+"%";$("answers").innerHTML="";q.a.forEach((v,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>answer(i);$("answers").appendChild(b)});clearInterval(timer);timer=setInterval(()=>{left--;$("time").textContent=left;if(left<=0)answer(-1)},1000)}
+function answer(choice){if(locked)return;locked=true;clearInterval(timer);const q=round[idx];const buttons=[...$("answers").children];buttons.forEach((b,i)=>{b.disabled=true;if(i===q.ok)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});if(choice===q.ok){const bonus=Math.max(0,left)*5;score+=100+bonus;$("feedback").textContent="Верно! +"+(100+bonus)+" очков"}else{$("feedback").textContent=choice===-1?"Время вышло!":"Неверно. Правильный ответ подсвечен."}$("score").textContent=score;setTimeout(()=>{idx++;if(idx>=10)finish();else renderQ()},850)}
+function finish(){clearInterval(timer);const d=getData();d.best=Math.max(d.best,score);d.history.unshift({score,date:new Date().toLocaleDateString("ru-RU")});d.history=d.history.slice(0,20);saveData(d);$("finalScore").textContent=score;$("resultText").textContent=score>=1200?"Невероятно! Ты настоящий чемпион.":score>=800?"Отличный результат! Продолжай в том же духе.":"Хорошее начало. Попробуй улучшить рекорд!";show("result");refreshHome()}
+$("start").onclick=start;$("again").onclick=start;$("homeBtn").onclick=()=>{show("home");refreshHome()};$("share").onclick=()=>{const text="Я набрал(а) "+score+" очков в МОЗГОБИТВЕ! Сможешь побить мой результат?";if(navigator.share)navigator.share({title:"МОЗГОБИТВА",text}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>$("share").textContent="СКОПИРОВАНО!");else alert(text)};
+refreshHome();
+</script>
+</body></html>
